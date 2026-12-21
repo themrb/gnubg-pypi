@@ -12,6 +12,18 @@ GNU Backgammon (GNUBG)
 
 GNU Backgammon Python bindings bring the powerful GNUBG engine to Python 3.
 
+> **This is an unofficial fork** of [StonesAndDice/gnubg-pypi](https://github.com/StonesAndDice/gnubg-pypi) 1.1.0a17
+> with [a faster engine](https://github.com/themrb/gnubg) (measurements there), when built with AVX. It also has
+> fixes that can change an answer slightly, and new analysis settings that are off by default. `pip install gnubg`
+> gets the original, not this. To build this one:
+>
+> ```bash
+> git clone --recurse-submodules https://github.com/themrb/gnubg-pypi && cd gnubg-pypi
+> pip install . -Csetup-args=-Dsimd=avx -Csetup-args=-Dsimd_fast_math=false
+> ```
+>
+> The changes were written by an AI assistant (Claude), December 2026.
+
 ## Quick Start
 
 `gnubg` is a native Python extension module that wraps the GNU Backgammon engine, so you can call 
