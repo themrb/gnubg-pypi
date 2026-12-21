@@ -1,0 +1,6 @@
+option('simd', type: 'combo', choices: ['no', 'sse2', 'avx', 'fma'], value: 'no',
+       description: 'SIMD for the neural net, as gnubg configure --enable-simd: no (plain C), sse2, avx, fma (AVX + FMA3)')
+option('simd_cputest', type: 'boolean', value: true,
+       description: 'check the CPU at start and stop when it lacks the SIMD built in (gnubg configure --disable-cputest)')
+option('simd_fast_math', type: 'boolean', value: true,
+       description: 'compile the SIMD files with -ffast-math as the rest (false: true division in the vector sigmoid)')

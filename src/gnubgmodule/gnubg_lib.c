@@ -3096,6 +3096,9 @@ static void SaveAnalysisSettings(FILE *pf) {
   fprintf(pf, "set analysis cube %s\n", fAnalyseCube ? "on" : "off");
   fprintf(pf, "set analysis luck %s\n", fAnalyseDice ? "on" : "off");
   fprintf(pf, "set analysis moves %s\n", fAnalyseMove ? "on" : "off");
+  fprintf(pf, "set analysis luckreply %s\n", fAnalyseLuckReply ? "on" : "off");
+  fprintf(pf, "set analysis replyrolls %s\n",
+          nAnalyseReplyRolls == 1 ? "pair" : nAnalyseReplyRolls == 2 ? "all" : "off");
   fprintf(pf, "set analysis player 0 analyse %s\n",
           afAnalysePlayers[0] ? "yes" : "no");
   fprintf(pf, "set analysis player 1 analyse %s\n",
@@ -3327,6 +3330,7 @@ static void SaveEvaluationSettings(FILE *pf) {
   fprintf(pf, "set invert matchequitytable %s\n", fInvertMET ? "on" : "off");
 #if defined(USE_MULTITHREAD)
   fprintf(pf, "set threads %u\n", MT_GetNumThreads());
+  fprintf(pf, "set analysis movethreads %u\n", cMoveThreads);
 #endif
 }
 
