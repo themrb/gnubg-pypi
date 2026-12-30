@@ -92,13 +92,9 @@ conf_data.set_quoted('VERSION', meson.project_version())
 conf_data.set('HAVE_LIBGMP', 1)
 conf_data.set('HAVE_LIB_READLINE', 1)
 
-# --- SIMD for the neural net: option 'simd' (meson_options.txt), default 'no' (the plain C evaluator, as before) ---
-# As upstream gnubg's configure --enable-simd=TYPE (configure.ac "SIMD", lib/Makefile.am libsimd): config.h gets
-# USE_SIMD_INSTRUCTIONS and USE_SSE2, USE_AVX, or USE_AVX + USE_FMA3 (and HAVE_SSE, which ax_ext.m4 defines on any
-# x86 with SSE); lib/neuralnetsse.c and lib/inputs.c (upstream's libsimd) are compiled with -msse -msse2, -mavx or
-# -mfma -mavx; every other file is compiled as before. The engine checks the CPU at start (EvalInitialise, cpuid),
-# and stops with "compiled with AVX support but this machine does not support AVX" where it is missing, unless
-# simd_cputest is false (upstream's --disable-cputest).
+# --- SIMD for the neural net: option 'simd' (meson_options.txt), default 'no' (the plain C evaluator) ---
+# As upstream gnubg's configure --enable-simd=TYPE. Only lib/neuralnetsse.c and lib/inputs.c get the SIMD flags. The
+# engine checks the CPU at start and stops where the SIMD is missing, unless simd_cputest is false.
 simd = get_option('simd')
 simd_c_args = []
 if simd != 'no'
@@ -106,9 +102,7 @@ if simd != 'no'
     error('simd=' + simd + ' is for x86 and x86_64 only (upstream also has NEON, not built here)')
   endif
   conf_data.set('USE_SIMD_INSTRUCTIONS', 1)
-  # common.h turns __attribute__ into nothing unless HAVE___ATTRIBUTE__ (configure's AX_C___ATTRIBUTE__ sets it;
-  # this file never did), and the compiler's vector headers (emmintrin.h, immintrin.h) then fail to compile, as would
-  # SSE_ALIGN's alignment. Set here for the SIMD builds only, so simd=no builds exactly what it always did.
+  # common.h empties __attribute__ without this, and the compiler's vector headers then fail to compile
   conf_data.set('HAVE___ATTRIBUTE__', 1)
   conf_data.set('HAVE_SSE', 1)
   if simd == 'sse2'
@@ -125,8 +119,7 @@ if simd != 'no'
   if cc.has_function('posix_memalign', prefix: '#include <stdlib.h>')
     conf_data.set('HAVE_POSIX_MEMALIGN', 1)
   endif
-  # simd_fast_math false: the two SIMD files without -ffast-math, so the vector sigmoid divides (neuralnetsse.c,
-  # sigmoid_positive_ps: _mm256_div_ps) instead of taking the approximate reciprocal (_mm256_rcp_ps)
+  # without -ffast-math the vector sigmoid divides instead of taking the approximate reciprocal
   if not get_option('simd_fast_math')
     simd_c_args += ['-fno-fast-math']
   endif
@@ -245,7 +238,7 @@ c_sources = files(
     'src/gnubg/lib/isaac.c',
     'src/gnubg/lib/md5.c',
 )
-# upstream's libsimd: the vector evaluator and the inputs, with the SIMD flags (none when simd is 'no')
+# the files built with the SIMD flags (none when simd is 'no')
 simd_sources = files('src/gnubg/lib/inputs.c')
 if simd != 'no'
   simd_sources += files('src/gnubg/lib/neuralnetsse.c')
